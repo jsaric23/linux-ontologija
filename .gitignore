@@ -1,0 +1,32 @@
+# Flora-2 i XSB
+*.xwam
+*.xpp
+*.flr.xwam
+.flora_aux_files/
+.ergo_aux_files/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+_minted*/
+
+# Visual Studio Code
+.vscode/
+
+# Privremene datoteke
+*~
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
