@@ -1,0 +1,49 @@
+// Hijerarhija klasa
+
+linux_distribucija::operacijski_sustav.
+
+// Definicija svojstava Linux distribucija
+
+linux_distribucija[|
+    naziv{1..1} => \string,
+    godina{1..1} => \integer,
+    razvijac{1..*} => \string,
+    temelji_se_na{0..1} => linux_distribucija,
+    koristi_upravitelj{1..1} => upravitelj_paketa,
+    koristi_format{1..1} => format_paketa,
+    zadano_okruzenje{0..1} => graficko_okruzenje,
+    podrzava_okruzenje{0..*} => graficko_okruzenje,
+    ima_model_izdavanja{1..1} => model_izdavanja
+|].
+
+// Upravitelji paketa
+
+apt:upravitelj_paketa.
+pacman:upravitelj_paketa.
+
+
+// Formati paketa
+
+deb:format_paketa.
+pkg_tar_zst:format_paketa.
+
+
+// Graficka okruzenja
+
+gnome:graficko_okruzenje.
+kde_plasma:graficko_okruzenje.
+xfce:graficko_okruzenje.
+cinnamon:graficko_okruzenje.
+mate:graficko_okruzenje.
+
+
+// Modeli izdavanja
+
+fiksni:model_izdavanja.
+rolling_release:model_izdavanja.
+
+
+// Modeli izdavanja
+
+fiksni:model_izdavanja.
+rolling_release:model_izdavanja.
