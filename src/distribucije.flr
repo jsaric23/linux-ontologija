@@ -1,0 +1,82 @@
+// Debian
+
+debian:linux_distribucija[
+    naziv -> "Debian"^^\string,
+    godina -> 1993,
+    razvijac -> "Debian Project"^^\string,
+    koristi_upravitelj -> apt,
+    koristi_format -> deb,
+    zadano_okruzenje -> gnome,
+    podrzava_okruzenje -> {gnome, kde_plasma, xfce, cinnamon, mate},
+    ima_model_izdavanja -> fiksni
+].
+
+// Ubuntu
+
+ubuntu:linux_distribucija[
+    naziv -> "Ubuntu"^^\string,
+    godina -> 2004,
+    razvijac -> {
+        "Canonical"^^\string,
+        "Ubuntu Community"^^\string
+    },
+    temelji_se_na -> debian,
+    koristi_upravitelj -> apt,
+    koristi_format -> deb,
+    zadano_okruzenje -> gnome,
+    podrzava_okruzenje -> {gnome, kde_plasma, xfce, cinnamon, mate},
+    ima_model_izdavanja -> fiksni
+].
+
+// Linux Mint
+
+linux_mint:linux_distribucija[
+    naziv -> "Linux Mint"^^\string,
+    godina -> 2006,
+    razvijac -> "Linux Mint Team"^^\string,
+    temelji_se_na -> ubuntu,
+    koristi_upravitelj -> apt,
+    koristi_format -> deb,
+    zadano_okruzenje -> cinnamon,
+    podrzava_okruzenje -> {cinnamon, mate, xfce},
+    ima_model_izdavanja -> fiksni
+].
+
+// Zorin OS
+
+zorin_os:linux_distribucija[
+    naziv -> "Zorin OS"^^\string,
+    godina -> 2009,
+    razvijac -> "Zorin Group"^^\string,
+    temelji_se_na -> ubuntu,
+    koristi_upravitelj -> apt,
+    koristi_format -> deb,
+    zadano_okruzenje -> gnome,
+    podrzava_okruzenje -> {gnome, xfce},
+    ima_model_izdavanja -> fiksni
+].
+
+// Arch Linux
+
+arch_linux:linux_distribucija[
+    naziv -> "Arch Linux"^^\string,
+    godina -> 2002,
+    razvijac -> "Arch Linux Team"^^\string,
+    koristi_upravitelj -> pacman,
+    koristi_format -> pkg_tar_zst,
+    podrzava_okruzenje -> {gnome, kde_plasma, xfce, cinnamon, mate},
+    ima_model_izdavanja -> rolling_release
+].
+
+// Manjaro
+
+manjaro:linux_distribucija[
+    naziv -> "Manjaro"^^\string,
+    godina -> 2011,
+    razvijac -> "Manjaro Team"^^\string,
+    temelji_se_na -> arch_linux,
+    koristi_upravitelj -> pacman,
+    koristi_format -> pkg_tar_zst,
+    podrzava_okruzenje -> {gnome, kde_plasma, xfce},
+    ima_model_izdavanja -> rolling_release
+].
