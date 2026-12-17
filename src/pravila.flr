@@ -1,0 +1,96 @@
+// 1. Izravni predak
+
+izravni_predak(?P, ?D) :-
+    ?D:linux_distribucija,
+    ?D[temelji_se_na -> ?P],
+    ?P:linux_distribucija,
+    ?P != ?D.
+
+// 2. Izravni i neizravni preci
+
+predak(?P, ?D) :-
+    izravni_predak(?P, ?D).
+
+predak(?P, ?D) :-
+    izravni_predak(?P, ?S),
+    predak(?S, ?D),
+    ?P != ?D.
+
+// 3. Potomci distribucije
+
+potomak(?D, ?P) :-
+    predak(?P, ?D).
+
+// 4. Zajednicki predak
+
+zajednicki_predak(?A, ?B, ?P) :-
+    predak(?P, ?A),
+    predak(?P, ?B),
+    ?A != ?B.
+
+// 5. Ista neposredna osnova
+
+ista_osnova(?A, ?B) :-
+    izravni_predak(?P, ?A),
+    izravni_predak(?P, ?B),
+    ?A != ?B.
+
+
+// Pomocni predikat za provjeru postojanja osnove
+
+ima_osnovu(?D) :-
+    ?D[temelji_se_na -> ?].
+
+// 6. Pripadnost obitelji distribucija
+
+obitelj(?D, ?D) :-
+    ?D:linux_distribucija,
+    \naf ima_osnovu(?D).
+
+obitelj(?D, ?Korijen) :-
+    predak(?Korijen, ?D),
+    \naf ima_osnovu(?Korijen).
+
+
+// Pomocni predikat za usporedbu razlicitih distribucija
+
+razlicite_distribucije(?A, ?B) :-
+    ?A:linux_distribucija,
+    ?B:linux_distribucija,
+    ?A != ?B.
+
+// 7. Isti upravitelj paketa
+
+isti_upravitelj(?A, ?B) :-
+    razlicite_distribucije(?A, ?B),
+    ?A[koristi_upravitelj -> ?U],
+    ?B[koristi_upravitelj -> ?U].
+
+// 8. Isti format paketa
+
+isti_format(?A, ?B) :-
+    razlicite_distribucije(?A, ?B),
+    ?A[koristi_format -> ?F],
+    ?B[koristi_format -> ?F].
+
+// 9. Zajednicko graficko okruzenje
+
+zajednicko_okruzenje(?A, ?B, ?O) :-
+    razlicite_distribucije(?A, ?B),
+    ?A[podrzava_okruzenje -> ?O],
+    ?B[podrzava_okruzenje -> ?O].
+
+// 10. Isti model izdavanja
+
+isti_model_izdavanja(?A, ?B) :-
+    razlicite_distribucije(?A, ?B),
+    ?A[ima_model_izdavanja -> ?M],
+    ?B[ima_model_izdavanja -> ?M].
+
+
+// 11. Slicnost distribucija
+
+slicna_distribucija(?A, ?B) :-
+    isti_upravitelj(?A, ?B),
+    isti_model_izdavanja(?A, ?B),
+    zajednicko_okruzenje(?A, ?B, ?).
