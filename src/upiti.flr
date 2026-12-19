@@ -1,0 +1,51 @@
+// 1. Popis i osnovni podaci
+
+popis_distribucija(?D, ?Naziv) :-
+    ?D:linux_distribucija,
+    ?D[naziv -> ?Naziv].
+
+osnovni_podaci(?D, ?Naziv, ?Godina, ?Obitelj) :-
+    popis_distribucija(?D, ?Naziv),
+    ?D[godina -> ?Godina],
+    obitelj(?D, ?Obitelj).
+
+// 2. Svojstva koja prikazujemo u detaljima
+
+prikaz_svojstva(naziv).
+prikaz_svojstva(godina).
+prikaz_svojstva(razvijac).
+prikaz_svojstva(temelji_se_na).
+prikaz_svojstva(koristi_upravitelj).
+prikaz_svojstva(koristi_format).
+prikaz_svojstva(zadano_okruzenje).
+prikaz_svojstva(podrzava_okruzenje).
+prikaz_svojstva(ima_model_izdavanja).
+
+detalj(?D, ?S, ?V) :-
+    ?D:linux_distribucija,
+    prikaz_svojstva(?S),
+    ?D[?S -> ?V].
+
+// 3. Pretrazivanje po svojstvu ili izvedenoj obitelji
+
+pretrazi(?S, ?V, ?D) :-
+    detalj(?D, ?S, ?V).
+
+pretrazi(obitelj, ?V, ?D) :-
+    obitelj(?D, ?V).
+
+// 4. Podrijetlo i potomci
+
+prikaz_predaka(?D, ?P, ?Naziv) :-
+    predak(?P, ?D),
+    popis_distribucija(?P, ?Naziv).
+
+prikaz_potomaka(?D, ?P, ?Naziv) :-
+    potomak(?P, ?D),
+    popis_distribucija(?P, ?Naziv).
+
+// 5. Zajednicki preci
+
+prikaz_zajednickih_predaka(?A, ?B, ?P, ?Naziv) :-
+    zajednicki_predak(?A, ?B, ?P),
+    popis_distribucija(?P, ?Naziv).
