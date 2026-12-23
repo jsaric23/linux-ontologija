@@ -1,0 +1,467 @@
+// Pomocne funkcije za ispis
+
+%linija :-
+    writeln('====================================================')@\prolog.
+
+%razdjelnik :-
+    writeln('----------------------------------------------------')@\prolog.
+
+%prazan_red :-
+    nl@\prolog.
+
+
+// Ispis tekstualne vrijednosti
+
+%ispisi_tekst(?Tekst) :-
+    ?Tekst[rawValue -> ?Vrijednost]@\basetype,
+    write(?Vrijednost)@\prolog.
+
+
+// Naslov aplikacije
+
+%naslov :-
+    %prazan_red,
+    %linija,
+    writeln('          ONTOLOGIJA LINUX DISTRIBUCIJA')@\prolog,
+    %linija,
+    %prazan_red.
+
+
+// Ispis naziva distribucije
+
+%ispisi_distribuciju(?D) :-
+    popis_distribucija(?D, ?Naziv),
+    %ispisi_tekst(?Naziv),
+    %prazan_red.
+
+
+// Identifikacijski brojevi distribucija
+
+id_distribucije(1, debian).
+id_distribucije(2, ubuntu).
+id_distribucije(3, linux_mint).
+id_distribucije(4, zorin_os).
+id_distribucije(5, arch_linux).
+id_distribucije(6, manjaro).
+
+
+// Ispis pojedine distribucije s brojem
+
+%ispisi_redak(?ID) :-
+    id_distribucije(?ID, ?D),
+    write('  ')@\prolog,
+    write(?ID)@\prolog,
+    write('. ')@\prolog,
+    %ispisi_distribuciju(?D).
+
+
+// Prikaz svih distribucija
+
+%prikazi_distribucije :-
+    %prazan_red,
+    %linija,
+    writeln('               POPIS DISTRIBUCIJA')@\prolog,
+    %linija,
+    %prazan_red,
+    %ispisi_redak(1),
+    %ispisi_redak(2),
+    %ispisi_redak(3),
+    %ispisi_redak(4),
+    %ispisi_redak(5),
+    %ispisi_redak(6),
+    %prazan_red,
+    %linija.
+
+// Prikaz glavnog izbornika
+
+%glavni_izbornik :-
+    %naslov,
+    writeln('  1. Pregled svih distribucija')@\prolog,
+    writeln('  2. Detalji distribucije')@\prolog,
+    writeln('  3. Pretrazivanje distribucija')@\prolog,
+    writeln('  4. Prikaz predaka i potomaka')@\prolog,
+    writeln('  5. Pronalazenje zajednickih predaka')@\prolog,
+    %prazan_red,
+    writeln('  0. Izlaz')@\prolog,
+    %prazan_red,
+    %linija.
+
+// Pretvaranje ASCII kodova u znamenke
+
+znamenka(48, 0).
+znamenka(49, 1).
+znamenka(50, 2).
+znamenka(51, 3).
+znamenka(52, 4).
+znamenka(53, 5).
+znamenka(54, 6).
+znamenka(55, 7).
+znamenka(56, 8).
+znamenka(57, 9).
+
+
+// Ucitavanje korisnickog odabira
+
+%ucitaj_broj(?Broj) :-
+    write('> ')@\prolog,
+    seeing(?Tok)@\io,
+    ?Tok[readline(atom) -> ?Unos]@\io,
+    atom_codes(?Unos, ?Kodovi)@\prolog,
+    \if (
+        ?Kodovi = [?K,10],
+        znamenka(?K, ?B)
+    )
+    \then (?Broj = ?B)
+    \else (?Broj = -1).
+
+// Prikaz detalja distribucije
+
+%prikazi_detalje(?D) :-
+    osnovni_podaci(?D, ?N, ?G, ?O),
+
+    %prazan_red,
+    %linija,
+    writeln('              DETALJI DISTRIBUCIJE')@\prolog,
+    %linija,
+    %prazan_red,
+
+    write('Naziv:                  ')@\prolog,
+    %ispisi_tekst(?N),
+    %prazan_red,
+
+    write('Godina nastanka:        ')@\prolog,
+    writeln(?G)@\prolog,
+
+    writeln('Razvijac:')@\prolog,
+
+    \while detalj(?D, razvijac, ?R) \do (
+        write('  - ')@\prolog,
+        %ispisi_tekst(?R),
+        %prazan_red
+    ),
+
+    %prazan_red,
+
+    write('Temelji se na:          ')@\prolog,
+
+    \if izravni_predak(?P, ?D)
+    \then %ispisi_distribuciju(?P)
+    \else writeln('Samostalna distribucija')@\prolog,
+
+    write('Obitelj:                ')@\prolog,
+    %ispisi_distribuciju(?O),
+
+    %prazan_red,
+    %linija.
+
+
+// Odabir distribucije za prikaz detalja
+
+%odaberi_detalje :-
+    %prikazi_distribucije,
+    writeln('Odaberite distribuciju (1-6):')@\prolog,
+    %ucitaj_broj(?ID),
+
+    \if id_distribucije(?ID, ?D)
+    \then %prikazi_detalje(?D)
+    \else writeln('Neispravan odabir distribucije.')@\prolog.
+
+// Kriteriji pretrazivanja
+
+kriterij(1, koristi_upravitelj).
+kriterij(2, podrzava_okruzenje).
+kriterij(3, ima_model_izdavanja).
+kriterij(4, obitelj).
+
+
+// Vrijednosti kriterija pretrazivanja
+
+vrijednost_kriterija(1, 1, apt).
+vrijednost_kriterija(1, 2, pacman).
+
+vrijednost_kriterija(2, 1, gnome).
+vrijednost_kriterija(2, 2, kde_plasma).
+vrijednost_kriterija(2, 3, xfce).
+vrijednost_kriterija(2, 4, cinnamon).
+vrijednost_kriterija(2, 5, mate).
+
+vrijednost_kriterija(3, 1, fiksni).
+vrijednost_kriterija(3, 2, rolling_release).
+
+vrijednost_kriterija(4, 1, debian).
+vrijednost_kriterija(4, 2, arch_linux).
+
+
+// Izbornik pretrazivanja
+
+%izbornik_pretrazivanja :-
+    %prazan_red,
+    %linija,
+    writeln('           PRETRAZIVANJE DISTRIBUCIJA')@\prolog,
+    %linija,
+    %prazan_red,
+
+    writeln('  1. Upravitelj paketa')@\prolog,
+    writeln('  2. Graficko okruzenje')@\prolog,
+    writeln('  3. Model izdavanja')@\prolog,
+    writeln('  4. Obitelj distribucije')@\prolog,
+
+    %prazan_red,
+    writeln('  0. Povratak')@\prolog,
+    %prazan_red,
+    %linija.
+
+
+// Prikaz vrijednosti pojedinog kriterija
+
+%prikazi_kriterij(1) :-
+    writeln('Odaberite upravitelj paketa:')@\prolog,
+    %prazan_red,
+    writeln('  1. APT')@\prolog,
+    writeln('  2. Pacman')@\prolog.
+
+%prikazi_kriterij(2) :-
+    writeln('Odaberite graficko okruzenje:')@\prolog,
+    %prazan_red,
+    writeln('  1. GNOME')@\prolog,
+    writeln('  2. KDE Plasma')@\prolog,
+    writeln('  3. Xfce')@\prolog,
+    writeln('  4. Cinnamon')@\prolog,
+    writeln('  5. MATE')@\prolog.
+
+%prikazi_kriterij(3) :-
+    writeln('Odaberite model izdavanja:')@\prolog,
+    %prazan_red,
+    writeln('  1. Fiksni')@\prolog,
+    writeln('  2. Rolling release')@\prolog.
+
+%prikazi_kriterij(4) :-
+    writeln('Odaberite obitelj distribucije:')@\prolog,
+    %prazan_red,
+    writeln('  1. Debian')@\prolog,
+    writeln('  2. Arch Linux')@\prolog.
+
+// Ispis rezultata pretrazivanja
+
+%rezultati_pretrazivanja(?S, ?V) :-
+    %prazan_red,
+    %razdjelnik,
+    writeln('Rezultati pretrazivanja:')@\prolog,
+    %razdjelnik,
+    %prazan_red,
+
+    \if pretrazi(?S, ?V, ?)
+    \then (
+        \while pretrazi(?S, ?V, ?D) \do (
+            write('  - ')@\prolog,
+            %ispisi_distribuciju(?D)
+        )
+    )
+    \else writeln('Nema pronadenih distribucija.')@\prolog,
+
+    %prazan_red,
+    %linija.
+
+
+// Odabir vrijednosti kriterija
+
+%odaberi_vrijednost(?K, ?S) :-
+    %prazan_red,
+    %prikazi_kriterij(?K),
+    %prazan_red,
+    writeln('  0. Povratak')@\prolog,
+    %prazan_red,
+
+    %ucitaj_broj(?ID),
+
+    \if (?ID = 0)
+    \then %prazan_red
+    \else (
+        \if vrijednost_kriterija(?K, ?ID, ?V)
+        \then %rezultati_pretrazivanja(?S, ?V)
+        \else writeln('Neispravan odabir!')@\prolog
+    ).
+
+
+// Pokretanje pretrazivanja
+
+%pretrazivanje :-
+    %izbornik_pretrazivanja,
+    %ucitaj_broj(?K),
+
+    \if (?K = 0)
+    \then %prazan_red
+    \else (
+        \if kriterij(?K, ?S)
+        \then %odaberi_vrijednost(?K, ?S)
+        \else writeln('Neispravan kriterij!')@\prolog
+    ).
+
+// Prikaz predaka i potomaka distribucije
+
+%prikazi_podrijetlo(?D) :-
+    obitelj(?D, ?O),
+
+    %prazan_red,
+    %linija,
+    writeln('              PRECI I POTOMCI')@\prolog,
+    %linija,
+    %prazan_red,
+
+    write('Distribucija: ')@\prolog,
+    %ispisi_distribuciju(?D),
+
+    write('Obitelj:      ')@\prolog,
+    %ispisi_distribuciju(?O),
+
+    %prazan_red,
+    %razdjelnik,
+
+    writeln('Preci:')@\prolog,
+
+    \if prikaz_predaka(?D, ?, ?)
+    \then (
+        \while prikaz_predaka(?D, ?, ?NazivP) \do (
+            write('  - ')@\prolog,
+            %ispisi_tekst(?NazivP),
+            %prazan_red
+        )
+    )
+    \else writeln('  Nema evidentiranih predaka.')@\prolog,
+
+    %prazan_red,
+
+    writeln('Potomci:')@\prolog,
+
+    \if prikaz_potomaka(?D, ?, ?)
+    \then (
+        \while prikaz_potomaka(?D, ?, ?NazivD) \do (
+            write('  - ')@\prolog,
+            %ispisi_tekst(?NazivD),
+            %prazan_red
+        )
+    )
+    \else writeln('  Nema evidentiranih potomaka.')@\prolog,
+
+    %prazan_red,
+    %linija.
+
+
+// Odabir distribucije za prikaz predaka i potomaka
+
+%odaberi_podrijetlo :-
+    %prikazi_distribucije,
+    writeln('Odaberite distribuciju (1-6):')@\prolog,
+    %ucitaj_broj(?ID),
+
+    \if id_distribucije(?ID, ?D)
+    \then %prikazi_podrijetlo(?D)
+    \else writeln('Neispravan odabir distribucije.')@\prolog.
+
+
+// Prikaz zajednickih predaka
+
+%prikazi_zajednicke_pretke(?A, ?B) :-
+    %prazan_red,
+    %linija,
+    writeln('              ZAJEDNICKI PRECI')@\prolog,
+    %linija,
+    %prazan_red,
+
+    write('Prva distribucija:    ')@\prolog,
+    %ispisi_distribuciju(?A),
+
+    write('Druga distribucija:   ')@\prolog,
+    %ispisi_distribuciju(?B),
+
+    %prazan_red,
+
+    write('Ista neposredna osnova: ')@\prolog,
+
+    \if ista_osnova(?A, ?B)
+    \then writeln('DA')@\prolog
+    \else writeln('NE')@\prolog,
+
+    %prazan_red,
+    %razdjelnik,
+
+    writeln('Zajednicki preci:')@\prolog,
+
+    \if prikaz_zajednickih_predaka(?A, ?B, ?, ?)
+    \then (
+        \while prikaz_zajednickih_predaka(?A, ?B, ?, ?Naziv) \do (
+            write('  - ')@\prolog,
+            %ispisi_tekst(?Naziv),
+            %prazan_red
+        )
+    )
+    \else writeln('  Nema evidentiranih zajednickih predaka.')@\prolog,
+
+    %prazan_red,
+    %linija.
+
+
+// Odabir druge distribucije
+
+%odaberi_drugu_distribuciju(?A) :-
+    writeln('Odaberite drugu distribuciju (1-6):')@\prolog,
+    %ucitaj_broj(?ID),
+
+    \if id_distribucije(?ID, ?B)
+    \then (
+        \if (?A = ?B)
+        \then writeln('Morate odabrati dvije razlicite distribucije.')@\prolog
+        \else %prikazi_zajednicke_pretke(?A, ?B)
+    )
+    \else writeln('Neispravan odabir distribucije.')@\prolog.
+
+
+// Odabir distribucija za pronalazenje zajednickih predaka
+
+%odaberi_zajednicke_pretke :-
+    %prikazi_distribucije,
+    writeln('Odaberite prvu distribuciju (1-6):')@\prolog,
+    %ucitaj_broj(?ID),
+
+    \if id_distribucije(?ID, ?A)
+    \then %odaberi_drugu_distribuciju(?A)
+    \else writeln('Neispravan odabir distribucije.')@\prolog.
+
+
+// Izvrsavanje opcija izbornika
+
+%izvrsi_opciju(1) :-
+    %prikazi_distribucije.
+
+%izvrsi_opciju(2) :-
+    %odaberi_detalje.
+
+%izvrsi_opciju(3) :-
+    %pretrazivanje.
+
+%izvrsi_opciju(4) :-
+    %odaberi_podrijetlo.
+
+%izvrsi_opciju(5) :-
+    %odaberi_zajednicke_pretke.
+
+%izvrsi_opciju(?X) :-
+    (?X < 0 ; ?X > 5),
+    writeln('Neispravan odabir. Unesite broj od 0 do 5.')@\prolog.
+
+
+// Glavna petlja aplikacije
+
+%pokreni :-
+    %glavni_izbornik,
+    %ucitaj_broj(?Opcija),
+
+    \if (?Opcija = 0)
+    \then (
+        %prazan_red,
+        writeln('Zavrsetak rada aplikacije.')@\prolog
+    )
+    \else (
+        %izvrsi_opciju(?Opcija),
+        %pokreni
+    ).
